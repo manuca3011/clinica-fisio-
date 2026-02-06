@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FISIO+ | Gestão Profissional</title>
+    <style>
+        body { background-color: #0d0d0d; color: #ffffff; font-family: Arial, sans-serif; margin: 0; padding: 0; }
+        .fundo-login { display: flex; justify-content: center; align-items: center; height: 100vh; background: #000; }
+        .caixa-login { background-color: #1a1a1a; padding: 40px; border-radius: 10px; border: 1px solid #D4AF37; width: 350px; text-align: center; }
+        .barra-lateral { width: 260px; background-color: #000000; border-right: 1px solid #D4AF37; position: fixed; height: 100vh; display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; }
+        .botao-menu { background: none; border: none; color: #888888; padding: 15px; text-align: left; cursor: pointer; width: 100%; font-size: 14px; transition: 0.3s; }
+        .botao-menu:hover { color: #D4AF37; background-color: #111111; }
+        .botao-ativo { color: #D4AF37 !important; font-weight: bold; background-color: #111; border-radius: 5px; }
+        .conteudo-principal { margin-left: 260px; padding: 40px; box-sizing: border-box; }
+        .secao { display: none; }
+        .secao-ativa { display: block; }
+        .titulo-dourado { color: #D4AF37; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        .cartao { background-color: #1a1a1a; padding: 20px; border-radius: 8px; border-bottom: 3px solid #D4AF37; margin-bottom: 20px; }
+        .grupo-formulario { background-color: #111111; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: grid; gap: 10px; }
+        .campo-texto { padding: 12px; background-color: #222222; border: 1px solid #444444; color: #ffffff; width: 100%; box-sizing: border-box; border-radius: 4px; }
+        .botao-dourado { background-color: #D4AF37; color: #000000; border: none; padding: 12px; font-weight: bold; cursor: pointer; border-radius: 4px; width: 100%; margin-top: 5px; }
+        .botao-vermelho { background-color: #ff4444; color: white; border: none; padding: 8px; cursor: pointer; border-radius: 4px; }
+        .botao-cinza { background-color: #555; color: white; border: none; padding: 8px; cursor: pointer; border-radius: 4px; margin-right: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { color: #D4AF37; text-align: left; padding: 12px; border-bottom: 1px solid #333; }
+        td { padding: 12px; border-bottom: 1px solid #444; }
+        .sugestoes { background: #222; border: 1px solid #444; max-height: 150px; overflow-y: auto; display: none; }
+        .item-sugestao { padding: 10px; cursor: pointer; border-bottom: 1px solid #333; }
+        .item-sugestao:hover { background: #333; color: #D4AF37; }
+        .historico-consultas { background: #000; padding: 10px; font-size: 13px; color: #ccc; border-left: 2px solid #D4AF37; margin-top: 5px; display: none; }
+    </style>
+</head>
+<body onload="carregarDados()">
+
+    <div id="tela-auth" class="fundo-login">
+        <div class="caixa-login">
+            <h2 id="auth-titulo" class="titulo-dourado">FISIO+ LOGIN</h2>
+            <input type="email" id="auth-email" class="campo-texto" placeholder="E-mail" style="display: none; margin-bottom: 10px;">
+            <input type="text" id="usuario" class="campo-texto" placeholder="Usuário">
+            <input type="password" id="senha" class="campo-texto" placeholder="Senha" style="margin-top:10px">
+            <button id="btn-auth-principal" class="botao-dourado" onclick="executarAcaoAuth()">Login</button>
+            <p id="auth-legenda" style="font-size: 12px; cursor: pointer; color: #888; margin-top: 15px;" onclick="toggleAuth()">Não tem uma conta? cadastre-se</p>
+        </div>
+    </div>
+
+    <div id="sistema" style="display: none;">
+        <nav class="barra-lateral">
+            <h2 class="titulo-dourado">FISIO+</h2>
+            <button class="botao-menu botao-ativo" onclick="tab('dash', this)">Dashboard</button>
+            <button class="botao-menu" onclick="tab('cli', this)">Clientes</button>
+            <button class="botao-menu" onclick="tab('prof', this)">Profissionais</button>
+            <button class="botao-menu" onclick="tab('age', this)">Agenda</button>
+            <button class="botao-menu" onclick="tab('prontuario', this)">Prontuários</button>
+            <button class="botao-menu" onclick="tab('financeiro', this)">Financeiro</button>
+            <button class="botao-menu" onclick="tab('relatorios', this)">Relatórios</button>
+            <button class="botao-menu" onclick="tab('conf', this)">Configurações</button>
+            <button class="botao-menu" style="margin-top: auto; color: #ff4444;" onclick="location.reload()">Sair</button>
+        </nav>
+
+        <main class="conteudo-principal">
+            <section id="dash" class="secao secao-ativa">
+                <h1 class="titulo-dourado">Dashboard</h1>
+                <div class="cartao"><h3>Clientes</h3><p id="res-cli">0</p></div>
+                <div class="cartao"><h3>Financeiro</h3><p id="res-fin">R$ 0,00</p></div>
+            </section>
+
+            <section id="cli" class="secao">
+                <h1 class="titulo-dourado">Gestão de Clientes</h1>
+                <div class="grupo-formulario">
+                    <input type="hidden" id="edit-cli-id">
+                    <input type="text" id="c-nome" class="campo-texto" placeholder="Nome">
+                    <input type="text" id="c-cpf" class="campo-texto" placeholder="CPF">
+                    <input type="text" id="c-tel" class="campo-texto" placeholder="Telefone">
+                    <button id="btn-cli" class="botao-dourado" onclick="salvarCli()">Salvar Cliente</button>
+                </div>
+                <input type="text" id="busca-cliente-tabela" class="campo-texto" placeholder="🔍 Procurar cliente..." onkeyup="carregarDados()">
+                <div class="cartao"><table><thead><tr><th>Hist.</th><th>Nome</th><th>CPF</th><th>Telefone</th><th>Ações</th></tr></thead><tbody id="corpo-cli"></tbody></table></div>
+            </section>
+
+            <section id="prof" class="secao">
+                <h1 class="titulo-dourado">Profissionais</h1>
+                <div class="grupo-formulario">
+                    <input type="hidden" id="edit-prof-id">
+                    <input type="text" id="p-nome" class="campo-texto" placeholder="Nome">
+                    <input type="text" id="p-prof" class="campo-texto" placeholder="Profissão">
+                    <button id="btn-prof" class="botao-dourado" onclick="salvarProf()">Salvar Profissional</button>
+                </div>
+                <div class="cartao"><table><thead><tr><th>Nome</th><th>Profissão</th><th>Ações</th></tr></thead><tbody id="corpo-prof"></tbody></table></div>
+            </section>
+
+            <section id="age" class="secao">
+                <h1 class="titulo-dourado">Agenda</h1>
+                <div class="grupo-formulario">
+                    <input type="hidden" id="edit-age-id">
+                    <input type="text" id="a-nome" class="campo-texto" placeholder="Paciente">
+                    <select id="a-prof" class="campo-texto"></select>
+                    <input type="number" id="a-valor" class="campo-texto" placeholder="Valor">
+                    <input type="datetime-local" id="a-data" class="campo-texto">
+                    <button id="btn-age" class="botao-dourado" onclick="salvarAge()">Salvar Agenda</button>
+                </div>
+                <input type="date" id="filtro-data" class="campo-texto" onchange="filtrarAgenda()" style="width: 200px; margin-bottom: 10px;">
+                <div class="cartao"><table><thead><tr><th>Hora</th><th>Paciente</th><th>Profissional</th><th>Valor</th><th>Ações</th></tr></thead><tbody id="corpo-agenda"></tbody></table></div>
+            </section>
+
+            <section id="prontuario" class="secao">
+                <h1 class="titulo-dourado">Prontuários</h1>
+                <div class="grupo-formulario">
+                    <input type="hidden" id="edit-pront-id">
+                    <input type="text" id="busca-paciente-pront" class="campo-texto" placeholder="Pesquisar cliente..." onkeyup="buscarPaciente(this.value)">
+                    <div id="sugestoes-pront" class="sugestoes"></div>
+                    <input type="text" id="pront-paciente-selecionado" class="campo-texto" readonly placeholder="Selecione na lista">
+                    <textarea id="pront-texto" class="campo-texto" placeholder="Evolução..." style="height: 100px;"></textarea>
+                    <button id="btn-pront" class="botao-dourado" onclick="salvarProntuario()">Salvar Prontuário</button>
+                </div>
+                <div id="lista-prontuarios"></div>
+            </section>
+
+            <section id="financeiro" class="secao">
+                <h1 class="titulo-dourado">Financeiro</h1>
+                <div class="cartao"><h3>Total: <span id="fin-total">R$ 0,00</span></h3></div>
+                <div class="cartao"><table><thead><tr><th>Data</th><th>Paciente</th><th>Valor</th></tr></thead><tbody id="corpo-fin-detalhe"></tbody></table></div>
+            </section>
+
+            <section id="relatorios" class="secao">
+                <h1 class="titulo-dourado">Relatórios</h1>
+                <div class="cartao"><button class="botao-dourado" onclick="window.print()">Imprimir / Gerar PDF</button></div>
+            </section>
+
+            <section id="conf" class="secao">
+                <h1 class="titulo-dourado">Configurações</h1>
+                <div class="cartao">
+                    <input type="text" id="conf-user" class="campo-texto" style="margin-bottom: 10px;">
+                    <input type="email" id="conf-email" class="campo-texto" style="margin-bottom: 10px;">
+                    <input type="password" id="conf-senha" class="campo-texto" placeholder="Nova Senha">
+                    <button class="botao-dourado" onclick="atualizarPerfil()" style="margin-top: 15px;">Atualizar Perfil</button>
+                    <button class="botao-vermelho" onclick="excluirConta()" style="width:100%; margin-top:20px;">Excluir Conta</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let usuariosDB = JSON.parse(localStorage.getItem('fisi_users')) || [];
+        let clientesDB = JSON.parse(localStorage.getItem('fisi_clientes')) || [];
+        let agendamentosDB = JSON.parse(localStorage.getItem('fisi_agenda')) || [];
+        let prontuariosDB = JSON.parse(localStorage.getItem('fisi_pront')) || [];
+        let profsDB = JSON.parse(localStorage.getItem('fisi_profs')) || [];
+        let totalFin = parseFloat(localStorage.getItem('fisi_fin')) || 0;
+        let logado = null, modoLogin = true;
+
+        function salvar() {
+            localStorage.setItem('fisi_users', JSON.stringify(usuariosDB));
+            localStorage.setItem('fisi_clientes', JSON.stringify(clientesDB));
+            localStorage.setItem('fisi_agenda', JSON.stringify(agendamentosDB));
+            localStorage.setItem('fisi_pront', JSON.stringify(prontuariosDB));
+            localStorage.setItem('fisi_profs', JSON.stringify(profsDB));
+            localStorage.setItem('fisi_fin', totalFin.toString());
+        }
+
+        function toggleAuth() {
+            modoLogin = !modoLogin;
+            document.getElementById('auth-email').style.display = modoLogin ? 'none' : 'block';
+            document.getElementById('auth-titulo').innerText = modoLogin ? "FISIO+ LOGIN" : "FISIO+ CADASTRO";
+            document.getElementById('btn-auth-principal').innerText = modoLogin ? "Login" : "Cadastrar";
+            document.getElementById('auth-legenda').innerText = modoLogin ? "Não tem uma conta? cadastre-se" : "já tem uma conta? faça o login";
+        }
+
+        function executarAcaoAuth() {
+            const u = document.getElementById('usuario').value, s = document.getElementById('senha').value, e = document.getElementById('auth-email').value;
+            if (modoLogin) {
+                const user = usuariosDB.find(x => x.login === u && x.senha === s);
+                if (user) { logado = user; document.getElementById('tela-auth').style.display = 'none'; document.getElementById('sistema').style.display = 'block'; document.getElementById('conf-user').value = logado.login; document.getElementById('conf-email').value = logado.email || ""; carregarDados(); }
+                else alert("Acesso negado.");
+            } else {
+                if(!e.includes('@')) return alert("E-mail inválido");
+                usuariosDB.push({ id: Date.now(), login: u, senha: s, email: e });
+                salvar(); alert("Cadastrado!"); toggleAuth();
+            }
+        }
+
+        function tab(id, btn) {
+            document.querySelectorAll('.secao').forEach(s => s.classList.remove('secao-ativa'));
+            document.querySelectorAll('.botao-menu').forEach(b => b.classList.remove('botao-ativo'));
+            document.getElementById(id).classList.add('secao-ativa');
+            btn.classList.add('botao-ativo');
+            if(id === 'age') { document.getElementById('filtro-data').value = new Date().toISOString().split('T')[0]; filtrarAgenda(); }
+            if(id === 'prontuario') renderizarProntuarios();
+            carregarDados();
+        }
+
+        function carregarDados() {
+            document.getElementById('res-cli').innerText = clientesDB.length;
+            document.getElementById('res-fin').innerText = `R$ ${totalFin.toFixed(2)}`;
+            document.getElementById('fin-total').innerText = `R$ ${totalFin.toFixed(2)}`;
+            
+            const busca = document.getElementById('busca-cliente-tabela').value.toLowerCase();
+            document.getElementById('corpo-cli').innerHTML = clientesDB.filter(c => c.nome.toLowerCase().includes(busca)).map(c => `<tr><td><button onclick="toggleHist(${c.id})" style="color:#D4AF37; background:none; border:none; cursor:pointer">▼</button></td><td>${c.nome}</td><td>${c.cpf}</td><td>${c.tel}</td><td><button class="botao-cinza" onclick="editarCli(${c.id})">Ed</button><button class="botao-vermelho" onclick="excluirCli(${c.id})">X</button></td></tr><tr id="hist-${c.id}" class="historico-consultas"><td colspan="5">${getHistHtml(c.nome)}</td></tr>`).join('');
+            document.getElementById('corpo-prof').innerHTML = profsDB.map(p => `<tr><td>${p.nome}</td><td>${p.profissao}</td><td><button class="botao-cinza" onclick="editarProf(${p.id})">Ed</button><button class="botao-vermelho" onclick="excluirProf(${p.id})">X</button></td></tr>`).join('');
+            document.getElementById('a-prof').innerHTML = '<option value="">Selecione</option>' + profsDB.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
+            document.getElementById('corpo-fin-detalhe').innerHTML = agendamentosDB.filter(x => x.pago).map(a => `<tr><td>${a.data}</td><td>${a.paciente}</td><td>R$ ${a.valor}</td></tr>`).join('');
+        }
+
+        function toggleHist(id) { const el = document.getElementById(`hist-${id}`); el.style.display = el.style.display === 'table-row' ? 'none' : 'table-row'; }
+        function getHistHtml(n) { const h = agendamentosDB.filter(a => a.paciente === n); return h.length ? h.map(a => `${a.data} - R$ ${a.valor} (${a.pago?'Pago':'Pendente'})`).join('<br>') : "Sem histórico."; }
+
+        function salvarAge() {
+            const id = document.getElementById('edit-age-id').value, n = document.getElementById('a-nome').value, p = document.getElementById('a-prof').value, v = parseFloat(document.getElementById('a-valor').value), d = document.getElementById('a-data').value;
+            if(!n || !d) return alert("Preencha paciente e data.");
+            if(id) { const idx = agendamentosDB.findIndex(x => x.id == id); agendamentosDB[idx] = {...agendamentosDB[idx], paciente:n, prof:p, valor:v, data:d.split('T')[0], hora:d.split('T')[1]}; }
+            else agendamentosDB.push({id: Date.now(), paciente: n, prof: p, valor: v, data: d.split('T')[0], hora: d.split('T')[1], pago: false});
+            salvar(); filtrarAgenda();
+        }
+
+        function filtrarAgenda() {
+            const d = document.getElementById('filtro-data').value;
+            const ord = agendamentosDB.filter(x => x.data === d).sort((a,b) => a.hora.localeCompare(b.hora));
+            document.getElementById('corpo-agenda').innerHTML = ord.map(a => `<tr><td>${a.hora}</td><td>${a.paciente}</td><td>${a.prof}</td><td>${a.valor}</td><td>${a.pago ? '✅' : `<button onclick="checkIn(${a.id})">Pagar</button> <button class="botao-vermelho" onclick="excluirAge(${a.id})">X</button>`}</td></tr>`).join('');
+        }
+
+        function checkIn(id) { const a = agendamentosDB.find(x => x.id == id); a.pago = true; totalFin += a.valor; salvar(); carregarDados(); filtrarAgenda(); }
+        function excluirAge(id) { if(confirm("Excluir agendamento?")) { agendamentosDB = agendamentosDB.filter(x => x.id !== id); salvar(); filtrarAgenda(); } }
+
+        function salvarCli() {
+            const id = document.getElementById('edit-cli-id').value, n = document.getElementById('c-nome').value, c = document.getElementById('c-cpf').value, t = document.getElementById('c-tel').value;
+            if(id) { const idx = clientesDB.findIndex(x => x.id == id); clientesDB[idx] = {id: Number(id), nome:n, cpf:c, tel:t}; }
+            else clientesDB.push({id: Date.now(), nome: n, cpf: c, tel: t});
+            salvar(); carregarDados();
+        }
+        function editarCli(id) { const c = clientesDB.find(x => x.id == id); document.getElementById('edit-cli-id').value = c.id; document.getElementById('c-nome').value = c.nome; document.getElementById('c-cpf').value = c.cpf; document.getElementById('c-tel').value = c.tel; }
+        function excluirCli(id) { if(confirm("Excluir?")) { clientesDB = clientesDB.filter(x => x.id != id); salvar(); carregarDados(); } }
+
+        function salvarProf() {
+            const id = document.getElementById('edit-prof-id').value, n = document.getElementById('p-nome').value, p = document.getElementById('p-prof').value;
+            if(id) { const idx = profsDB.findIndex(x => x.id == id); profsDB[idx] = {id: Number(id), nome:n, profissao:p}; }
+            else profsDB.push({id: Date.now(), nome: n, profissao: p});
+            salvar(); carregarDados();
+        }
+        function editarProf(id) { const p = profsDB.find(x => x.id == id); document.getElementById('edit-prof-id').value = p.id; document.getElementById('p-nome').value = p.nome; document.getElementById('p-prof').value = p.profissao; }
+        function excluirProf(id) { if(confirm("Excluir?")) { profsDB = profsDB.filter(x => x.id != id); salvar(); carregarDados(); } }
+
+        function buscarPaciente(v) { 
+            const sug = document.getElementById('sugestoes-pront'); 
+            if(!v) { sug.style.display = 'none'; return; }
+            const fil = clientesDB.filter(c => c.nome.toLowerCase().includes(v.toLowerCase()));
+            sug.innerHTML = fil.map(c => `<div class="item-sugestao" onclick="setProntCli('${c.nome}')">${c.nome}</div>`).join('');
+            sug.style.display = 'block';
+        }
+        function setProntCli(n) { document.getElementById('pront-paciente-selecionado').value = n; document.getElementById('sugestoes-pront').style.display = 'none'; }
+        
+        function salvarProntuario() { 
+            const id = document.getElementById('edit-pront-id').value, cli = document.getElementById('pront-paciente-selecionado').value, txt = document.getElementById('pront-texto').value;
+            if(!cli || !txt) return;
+            if(id) { const idx = prontuariosDB.findIndex(x => x.id == id); prontuariosDB[idx].texto = txt; }
+            else prontuariosDB.push({id: Date.now(), data: new Date().toLocaleDateString(), cliente: cli, texto: txt});
+            salvar(); document.getElementById('pront-texto').value = ""; renderizarProntuarios();
+        }
+        function renderizarProntuarios() { document.getElementById('lista-prontuarios').innerHTML = prontuariosDB.map(p => `<div class="cartao"><small>${p.data} - ${p.cliente}</small><p>${p.texto}</p><button class="botao-cinza" onclick="editarPront(${p.id})">Ed</button><button class="botao-vermelho" onclick="excluirPront(${p.id})">X</button></div>`).reverse().join(''); }
+        function editarPront(id) { const p = prontuariosDB.find(x => x.id == id); document.getElementById('edit-pront-id').value = p.id; document.getElementById('pront-paciente-selecionado').value = p.cliente; document.getElementById('pront-texto').value = p.texto; }
+        function excluirPront(id) { if(confirm("Excluir prontuário?")) { prontuariosDB = prontuariosDB.filter(x => x.id != id); salvar(); renderizarProntuarios(); } }
+
+        function atualizarPerfil() {
+            const idx = usuariosDB.findIndex(x => x.id === logado.id);
+            usuariosDB[idx].login = document.getElementById('conf-user').value;
+            usuariosDB[idx].email = document.getElementById('conf-email').value;
+            if(document.getElementById('conf-senha').value) usuariosDB[idx].senha = document.getElementById('conf-senha').value;
+            salvar(); alert("Perfil Atualizado!");
+        }
+        function excluirConta() { if(confirm("Deletar conta?")) { usuariosDB = usuariosDB.filter(x => x.id !== logado.id); salvar(); location.reload(); } }
+    </script>
+</body>
+</html>
